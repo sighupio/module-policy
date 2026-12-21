@@ -1,0 +1,19 @@
+# Copyright (c) 2017-present SIGHUP s.r.l All rights reserved.
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file.
+# ---
+# Tells kapp to keep the content of Gatekeeper's webhook TLS secret, which
+# Gatekeeper fills at runtime, instead of replacing it on each deploy.
+# See: https://carvel.dev/kapp/docs/latest/rebase-rules/
+---
+apiVersion: kapp.k14s.io/v1alpha1
+kind: Config
+rebaseRules:
+  - path: [data]
+    type: copy
+    sources: [existing, new]
+    resourceMatchers:
+      - kindNamespaceNameMatcher:
+          kind: Secret
+          namespace: gatekeeper-system
+          name: gatekeeper-webhook-server-cert
