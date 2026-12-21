@@ -8,6 +8,9 @@
 ---
 apiVersion: kapp.k14s.io/v1alpha1
 kind: Config
+metadata:
+  # kustomize needs a name; kapp ignores it
+  name: gatekeeper-webhook-cert
 rebaseRules:
   - path: [data]
     type: copy
