@@ -27,6 +27,14 @@ If you deploy the module with kapp and use the old file, change your deploy comm
 
 If you deploy the module without kapp, no action is necessary.
 
+## Bug Fixes 🐛
+
+- [[#150](https://github.com/sighupio/module-policy/issues/150)] **The default policies blocked the cert-manager HTTP-01 solver pod**: in the namespaces that are not excluded, an Ingress with an HTTP-01 issuer did not get its certificate. This release fixes the problem in Gatekeeper and in Kyverno:
+  - The probe rules (`liveness-probe` and `readiness-probe` in Gatekeeper, `require-pod-probes` in Kyverno) do not apply to pods that a cert-manager `Challenge` owns. All the other rules apply to these pods.
+  - The Gatekeeper constraint `enforce-deployment-and-pod-security-controls` accepts `runAsNonRoot: true` at the pod level. Before, it read only the value of each container and rejected pods that did not run as root. If a container sets `runAsNonRoot: false`, the constraint rejects the pod.
+
+If you added a `customPatches` workaround for this problem, remove it. A workaround that uses the `acme.cert-manager.io/http01-solver` label lets any user skip the rules.
+
 ## Update Guide 🦮
 
 ### Process

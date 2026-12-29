@@ -41,7 +41,10 @@ spec:
       # The autogen-controllers annotation keeps Job and CronJob out of the
       # generated rules, but their Pods still match this one: skip Pods owned
       # by a Job, or batch workloads are admitted and then never start.
-      - key: "{{ request.object.metadata.ownerReferences[?kind=='Job'] || `[]` | length(@) }}"
+      # Also skip cert-manager HTTP-01 solver Pods (owned by a Challenge), which
+      # cannot have probes. Do not use `exclude` with a label selector for them:
+      # anyone could set the label, and a selector disables autogen.
+      - key: "{{ request.object.metadata.ownerReferences[?kind=='Job' || (kind=='Challenge' && starts_with(apiVersion, 'acme.cert-manager.io/'))] || `[]` | length(@) }}"
         operator: Equals
         value: 0
     validate:

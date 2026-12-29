@@ -1,0 +1,39 @@
+# Copyright (c) 2017-present SIGHUP s.r.l All rights reserved.
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file.
+
+---
+# Rejected: the solver label alone must not skip the probe checks.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: acme-solver-label-only
+  namespace: default
+  labels:
+    acme.cert-manager.io/http01-solver: "true"
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: OnFailure
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: acmesolver
+      image: registry.sighup.io/fury/jetstack/cert-manager-acmesolver:v1.21.2
+      ports:
+        - name: http
+          containerPort: 8089
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          cpu: 100m
+          memory: 64Mi
+      securityContext:
+        readOnlyRootFilesystem: true
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL

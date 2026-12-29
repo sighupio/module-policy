@@ -50,6 +50,7 @@ spec:
         }
         violation[{"msg": msg}] {
             containers := input.review.object.spec.containers[_]
+            not is_acme_solver
             name := input.review.object.metadata.name
             kind := input.review.kind.kind
             not containers.readinessProbe
@@ -79,6 +80,7 @@ spec:
         }
         violation[{"msg": msg}] {
             containers := input.review.object.spec.containers[_]
+            not is_acme_solver
             name := input.review.object.metadata.name
             kind := input.review.kind.kind
             not containers.readinessProbe
@@ -96,6 +98,14 @@ spec:
             not istio(containers.image)
             is_create_update_or_audit
             msg = sprintf("Rejecting \"%v/%v\" for not specifying a readinessProbe", [kind, name])
+        }
+
+        # cert-manager HTTP-01 solver Pods cannot have probes. Do not match on their
+        # label: anyone could set it to skip this rule.
+        is_acme_solver {
+            owner := input.review.object.metadata.ownerReferences[_]
+            owner.kind == "Challenge"
+            startswith(owner.apiVersion, "acme.cert-manager.io/")
         }
 
         istio(image) {

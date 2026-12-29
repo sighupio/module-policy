@@ -24,6 +24,8 @@ This package ships a set of predefined policies that form the SD baseline, simil
 | restrict-sysctls               | Disallows sysctls except for an allowed "safe" subset.                                                                                       |
 | unique-ingress-host-and-path   | Ensures Ingresses are globally unique with respect to the host plus path combination.                                                       |
 
+`require-pod-probes` does not apply to pods that a `Job` or a cert-manager `Challenge` owns. The pods of a `Challenge` are the HTTP-01 solver pods, and cert-manager does not let you add probes to them. All the other policies apply to these pods.
+
 Every policy in the table above is exercised by the end-to-end test suite, on each supported Kubernetes version.
 
 ## Upstream project
