@@ -227,6 +227,45 @@ set -o pipefail
   [[ "$output" == *"liveness-probe"* ]]
 }
 
+@test "[ALLOW] cert-manager HTTP-01 solver Pod" {
+  info
+  deploy() {
+    kubectl apply --dry-run=server -f katalog/tests/gatekeeper-manifests/pod_allowed_acme_solver.yml
+  }
+  run deploy
+  [[ "$status" -eq 0 ]]
+}
+
+@test "[ALLOW] Deployment setting runAsNonRoot at pod level" {
+  info
+  deploy() {
+    kubectl apply --dry-run=server -f katalog/tests/gatekeeper-manifests/deployment_allowed_run_as_nonroot_pod_level.yml
+  }
+  run deploy
+  [[ "$status" -eq 0 ]]
+}
+
+@test "[DENY] Pod with only the HTTP-01 solver label" {
+  info
+  deploy() {
+    kubectl apply --dry-run=server -f katalog/tests/gatekeeper-manifests/pod_rejected_acme_solver_label_only.yml
+  }
+  run deploy
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"[liveness-probe]"* ]]
+  [[ "$output" == *"[readiness-probe]"* ]]
+}
+
+@test "[DENY] Pod owned by a Challenge that runs as root" {
+  info
+  deploy() {
+    kubectl apply --dry-run=server -f katalog/tests/gatekeeper-manifests/pod_rejected_acme_solver_root.yml
+  }
+  run deploy
+  [[ "$status" -ne 0 ]]
+  [[ "$output" == *"is running as root"* ]]
+}
+
 @test "[DENY] Duplicated ingress" {
   info
   deploy() {

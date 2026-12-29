@@ -146,6 +146,15 @@ spec:
         istio(image) {
                 contains(image, "istio/proxyv2")
         }
+        runs_as_non_root(container) {
+                container.securityContext.runAsNonRoot == true
+        }
+        # The Pod-level value applies unless the container overrides it.
+        runs_as_non_root(container) {
+                kubernetes.pods[pod]
+                pod.spec.securityContext.runAsNonRoot == true
+                not container.securityContext.runAsNonRoot == false
+        }
         is_create_update_or_audit {
             operation := input.review.operation
             any([ operation == "CREATE", operation == "UPDATE" ])
@@ -232,7 +241,7 @@ spec:
         # https://kubesec.io/basics/containers-securitycontext-runasnonroot-true/
         violation[msg] {
                 kubernetes.containers[container]
-                not container.securityContext.runAsNonRoot = true
+                not runs_as_non_root(container)
                 not input.parameters.excludeIstio
                 is_create_update_or_audit
                 msg = kubernetes.format(sprintf("container '%s' in the '%s' %s is running as root", [container.name, kubernetes.name, kubernetes.kind]))
@@ -240,7 +249,7 @@ spec:
         # ISTIO: https://kubesec.io/basics/containers-securitycontext-runasnonroot-true/
         violation[msg] {
                 kubernetes.containers[container]
-                not container.securityContext.runAsNonRoot = true
+                not runs_as_non_root(container)
                 input.parameters.excludeIstio
                 not istio(container.image)
                 is_create_update_or_audit

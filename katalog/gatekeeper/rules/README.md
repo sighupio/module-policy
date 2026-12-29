@@ -18,6 +18,10 @@ The following constraint templates ship with SIGHUP Distribution:
 | `k8suniqueserviceselector` | Deny duplicated services selector in the same namespace.                                                                                              |
 | `securitycontrols`         | Deny container images with the `latest` tag, with no limits declared (both CPU and memory), with privilege escalation capability and root containers. |
 
+The two probe rules do not apply to pods that a cert-manager `Challenge` owns. These are the HTTP-01 solver pods, and cert-manager does not let you add probes to them. All the other rules apply to these pods.
+
+`securitycontrols` accepts `runAsNonRoot: true` at the pod level or at the container level. If a container sets a value, that value has priority.
+
 ## Upstream project
 
 This package is based on the upstream [Gatekeeper][gatekeeper-github] and on the SIGHUP base constraint library.

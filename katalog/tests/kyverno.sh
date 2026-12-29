@@ -350,6 +350,25 @@ set -o pipefail
   [[ "$loop_it_result" -eq 0 ]]
 }
 
+@test "[ALLOW] cert-manager HTTP-01 solver Pod" {
+  info
+  deploy() {
+    kubectl apply --dry-run=server -f katalog/tests/kyverno-manifests/pod_allowed_acme_solver.yml
+  }
+  run deploy
+  [[ "$status" -eq 0 ]]
+}
+
+@test "[DENY] Pod with only the HTTP-01 solver label" {
+  info
+  deploy() {
+    kubectl apply --dry-run=server -f katalog/tests/kyverno-manifests/pod_rejected_acme_solver_label_only.yml
+  }
+  run deploy
+  [[ "$status" -ne 0 ]]
+  [[ "$(flatten "$output")" == *"validate-probes"* ]]
+}
+
 @test "[DENY] StatefulSet without probes is caught by require-pod-probes" {
   info
   deploy() {
